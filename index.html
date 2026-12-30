@@ -1,0 +1,90 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Функции и графики</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}
+header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}
+main{max-width:940px;margin:0 auto;padding:18px}
+h2{font-size:20px;margin:24px 0 10px;color:#17697F}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
+button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}
+.card{background:#fff;border:1px solid #E4E0D6;border-radius:12px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:10px 0}
+label{font-size:14px;color:#5b6b73}
+input[type=range]{width:160px}
+canvas{display:block;margin:0 auto;background:#fff;border:1px solid #E4E0D6;border-radius:12px}
+.f{font-family:ui-monospace,Consolas,monospace;font-size:16px;color:#17697F}</style></head>
+<body><header><h1>Функции и графики</h1><div class="sub">Построение графиков на слайдерах: y = kx + b, y = ax², y = k/x. Меняй коэффициенты — смотри, что происходит.</div></header>
+<main><div class="tabs" id="tabs"></div><div id="content"></div></main>
+<script>
+var tabs=document.getElementById('tabs'),content=document.getElementById('content');
+var tabsData=['Прямая y=kx+b','Парабола y=ax²','Гипербола y=k/x'];var cur=0;
+function renderTabs(){tabs.innerHTML='';tabsData.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.className=(i===cur?'on':'');b.onclick=function(){cur=i;render();};tabs.appendChild(b);});}
+function axes(ctx,W,H){
+ ctx.strokeStyle='#E4E0D6';ctx.lineWidth=1;
+ for(var x=0;x<=W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+ for(var y=0;y<=H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+ ctx.strokeStyle='#17262D';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+ ctx.fillStyle='#5b6b73';ctx.font='12px sans-serif';
+ for(var i=1;i<=5;i++){ctx.fillText(i,W/2+i*40-6,H/2+14);ctx.fillText(-i,W/2-i*40-10,H/2+14);
+  ctx.fillText(i,W/2+6,H/2-i*40+4);ctx.fillText(-i,W/2+6,H/2+i*40+4);}
+}
+function render(){renderTabs();var c=content;c.innerHTML='';
+ var W=560,H=400;
+ if(cur===0){var d=document.createElement('div');d.innerHTML='<h2>Прямая y = kx + b</h2>';
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<label>k: <input id="k" type="range" min="-3" max="3" step="0.5" value="1"> <span id="kv">1</span></label><label>b: <input id="b" type="range" min="-4" max="4" step="1" value="0"> <span id="bv">0</span></label>';
+  d.appendChild(row);
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  function draw(){var k=parseFloat(document.getElementById('k').value),b=parseFloat(document.getElementById('b').value);
+   document.getElementById('kv').textContent=k;document.getElementById('bv').textContent=b;
+   ctx.clearRect(0,0,W,H);axes(ctx,W,H);
+   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;ctx.beginPath();
+   for(var px=0;px<=W;px++){var x=(px-W/2)/40;var y=k*x+b;var py=H/2-y*40;
+    if(px===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+   ctx.stroke();
+   ctx.fillStyle='#17697F';ctx.font='14px sans-serif';ctx.fillText('y = '+k+'x + '+b,12,22);}
+  document.getElementById('k').oninput=draw;document.getElementById('b').oninput=draw;draw();
+  var note=document.createElement('div');note.className='card';note.style.marginTop='12px';note.innerHTML='<b>Свойства:</b> k — угловой коэффициент (наклон), b — точка пересечения с осью Oy. При k>0 прямая возрастает, при k<0 — убывает.';d.appendChild(note);c.appendChild(d);}
+ else if(cur===1){var d=document.createElement('div');d.innerHTML='<h2>Парабола y = ax²</h2>';
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<label>a: <input id="a" type="range" min="-2" max="2" step="0.25" value="1"> <span id="av">1</span></label>';
+  d.appendChild(row);
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  function draw(){var a=parseFloat(document.getElementById('a').value);document.getElementById('av').textContent=a;
+   ctx.clearRect(0,0,W,H);axes(ctx,W,H);
+   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;ctx.beginPath();
+   for(var px=0;px<=W;px++){var x=(px-W/2)/40;var y=a*x*x;var py=H/2-y*40;
+    if(px===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+   ctx.stroke();
+   ctx.fillStyle='#17697F';ctx.font='14px sans-serif';ctx.fillText('y = '+a+'x²',12,22);}
+  document.getElementById('a').oninput=draw;draw();
+  var note=document.createElement('div');note.className='card';note.style.marginTop='12px';note.innerHTML='<b>Свойства:</b> при a>0 ветви вверх, при a<0 — вниз. Вершина — в начале координат (0;0). Чем больше |a|, тем уже парабола.';d.appendChild(note);c.appendChild(d);}
+ else{var d=document.createElement('div');d.innerHTML='<h2>Гипербола y = k/x</h2>';
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<label>k: <input id="k" type="range" min="-4" max="4" step="1" value="2"> <span id="kv">2</span></label>';
+  d.appendChild(row);
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  function draw(){var k=parseFloat(document.getElementById('k').value);document.getElementById('kv').textContent=k;
+   ctx.clearRect(0,0,W,H);axes(ctx,W,H);
+   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;
+   // левая ветвь
+   ctx.beginPath();var first=true;
+   for(var px=0;px<W/2-2;px++){var x=(px-W/2)/40;if(Math.abs(x)<0.05)continue;var y=k/x;var py=H/2-y*40;
+    if(py<0||py>H)continue;
+    if(first){ctx.moveTo(px,py);first=false;}else ctx.lineTo(px,py);}
+   ctx.stroke();
+   // правая ветвь
+   ctx.beginPath();first=true;
+   for(var px=W/2+2;px<=W;px++){var x=(px-W/2)/40;if(Math.abs(x)<0.05)continue;var y=k/x;var py=H/2-y*40;
+    if(py<0||py>H)continue;
+    if(first){ctx.moveTo(px,py);first=false;}else ctx.lineTo(px,py);}
+   ctx.stroke();
+   ctx.fillStyle='#17697F';ctx.font='14px sans-serif';ctx.fillText('y = '+k+'/x',12,22);}
+  document.getElementById('k').oninput=draw;draw();
+  var note=document.createElement('div');note.className='card';note.style.marginTop='12px';note.innerHTML='<b>Свойства:</b> две ветви. При k>0 — в I и III четвертях, при k<0 — во II и IV. Оси — асимптоты: график к ним приближается, но не пересекает.';d.appendChild(note);c.appendChild(d);}
+}
+render();
+</script></body></html>
